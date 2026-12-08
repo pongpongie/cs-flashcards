@@ -1,6 +1,7 @@
 import { LEVEL_LABELS } from '../domain/card'
 import type { SessionFilter, SessionPlan } from '../domain/session'
 import { topicLabel } from './labels'
+import { Actions, Bar, Button, FIELD, FIELD_CONTROL, LABEL, MUTED, Screen, SECTION } from './ui'
 
 type HomeViewProps = {
   plan: SessionPlan
@@ -15,6 +16,10 @@ type HomeViewProps = {
 }
 
 const ALL_TOPICS_VALUE = ''
+const STAT_LABEL = 'text-sm text-muted'
+const STAT_VALUE = 'text-xl font-[650] tabular-nums'
+const CHIP =
+  'min-h-13 cursor-pointer rounded-ui border border-line bg-surface font-semibold text-ink aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-ink'
 
 const toggleLevel = (levels: readonly number[], level: number): number[] =>
   levels.includes(level) ? levels.filter((item) => item !== level) : [...levels, level]
@@ -34,44 +39,47 @@ export const HomeView = ({
   const isFiltered = filter.levels.length > 0 || filter.topic !== null
 
   return (
-    <main className="screen">
-      <header className="bar">
-        <p className="brand">CS 카드</p>
-        <button type="button" className="button button-quiet" onClick={onOpenSettings}>
+    <Screen>
+      <Bar>
+        <p className="font-[650]">CS 카드</p>
+        <Button variant="quiet" onClick={onOpenSettings}>
           설정
-        </button>
-      </header>
+        </Button>
+      </Bar>
 
-      <section className="today">
-        <h1 className="label">오늘 볼 카드</h1>
-        <p className="count">
-          <span className="count-number">{sessionSize}</span>장
+      <section className="grid gap-1">
+        <h1 className={LABEL}>오늘 볼 카드</h1>
+        <p className="text-2xl leading-none font-semibold">
+          <span className="mr-0.5 text-[3.5rem] font-bold tracking-tight tabular-nums">
+            {sessionSize}
+          </span>
+          장
         </p>
-        <p className="muted">
+        <p className={MUTED}>
           복습 {plan.due.length}장, 새 카드 {plan.fresh.length}장
         </p>
       </section>
 
-      <dl className="stats">
+      <dl className="grid grid-cols-[1fr_2fr] gap-5 border-y border-line py-5">
         <div>
-          <dt>연속</dt>
-          <dd>{streak}일</dd>
+          <dt className={STAT_LABEL}>연속</dt>
+          <dd className={STAT_VALUE}>{streak}일</dd>
         </div>
         <div>
-          <dt>학습한 카드</dt>
-          <dd>
+          <dt className={STAT_LABEL}>학습한 카드</dt>
+          <dd className={STAT_VALUE}>
             {learnedCount} / {totalCount}
           </dd>
         </div>
       </dl>
 
-      <section className="filters" aria-label="카드 조건">
-        <div className="chips" role="group" aria-label="난이도">
+      <section className={SECTION} aria-label="카드 조건">
+        <div className="grid grid-cols-4 gap-2" role="group" aria-label="난이도">
           {LEVEL_LABELS.map((label, level) => (
             <button
               key={label}
               type="button"
-              className="chip"
+              className={CHIP}
               aria-pressed={filter.levels.includes(level)}
               onClick={() => onFilterChange({ ...filter, levels: toggleLevel(filter.levels, level) })}
             >
@@ -79,9 +87,10 @@ export const HomeView = ({
             </button>
           ))}
         </div>
-        <label className="field">
+        <label className={FIELD}>
           <span>주제</span>
           <select
+            className={FIELD_CONTROL}
             value={filter.topic ?? ALL_TOPICS_VALUE}
             onChange={(event) =>
               onFilterChange({
@@ -100,23 +109,18 @@ export const HomeView = ({
         </label>
       </section>
 
-      <div className="actions">
+      <Actions>
         {sessionSize === 0 && (
-          <p className="muted">
+          <p className={MUTED}>
             {isFiltered
               ? '이 조건에 맞는 카드가 오늘은 없습니다.'
               : '오늘 볼 카드가 없습니다. 다음 복습은 내일 표시됩니다.'}
           </p>
         )}
-        <button
-          type="button"
-          className="button button-primary"
-          disabled={sessionSize === 0}
-          onClick={onStart}
-        >
+        <Button variant="primary" disabled={sessionSize === 0} onClick={onStart}>
           시작
-        </button>
-      </div>
-    </main>
+        </Button>
+      </Actions>
+    </Screen>
   )
 }

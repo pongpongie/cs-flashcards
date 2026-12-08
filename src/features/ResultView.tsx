@@ -1,4 +1,5 @@
 import type { SessionSummary } from '../domain/session'
+import { Actions, AnswerList, Button, LABEL, MUTED, Screen, SECTION } from './ui'
 
 type ResultViewProps = {
   summary: SessionSummary
@@ -6,38 +7,34 @@ type ResultViewProps = {
 }
 
 export const ResultView = ({ summary, onHome }: ResultViewProps) => (
-  <main className="screen">
-    <section className="today">
-      <h1 className="label">복습 결과</h1>
-      <p className="count">
-        <span className="count-number">정답률 {summary.accuracyPercent}%</span>
+  <Screen>
+    <section className="grid gap-1">
+      <h1 className={LABEL}>복습 결과</h1>
+      <p className="text-[3.5rem] leading-tight font-bold tracking-tight tabular-nums">
+        정답률 {summary.accuracyPercent}%
       </p>
-      <p className="muted">
+      <p className={MUTED}>
         {summary.total}장 중 {summary.passed}장 통과
       </p>
-      <p className="muted">30초 초과 {summary.timedOut}장</p>
+      <p className={MUTED}>30초 초과 {summary.timedOut}장</p>
     </section>
 
     {summary.missed.length > 0 && (
-      <section className="missed">
-        <h2 className="label">다시 볼 카드</h2>
+      <section className={SECTION}>
+        <h2 className={LABEL}>다시 볼 카드</h2>
         {summary.missed.map((card) => (
-          <details key={card.id}>
-            <summary>{card.question}</summary>
-            <ol className="answer">
-              {card.answer.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ol>
+          <details key={card.id} className="border-t border-line py-3.5">
+            <summary className="cursor-pointer font-semibold">{card.question}</summary>
+            <AnswerList lines={card.answer} className="pt-3" />
           </details>
         ))}
       </section>
     )}
 
-    <div className="actions">
-      <button type="button" className="button button-primary" onClick={onHome}>
+    <Actions>
+      <Button variant="primary" onClick={onHome}>
         홈으로
-      </button>
-    </div>
-  </main>
+      </Button>
+    </Actions>
+  </Screen>
 )

@@ -2,6 +2,19 @@ import { useState, type ChangeEvent } from 'react'
 import type { DateKey } from '../domain/dates'
 import type { ProgressStore } from '../domain/progress'
 import { parseStoreJson, serializeStore, type SaveResult } from '../storage/progressRepository'
+import {
+  ALERT,
+  Bar,
+  Button,
+  BUTTON_PAIR,
+  FIELD,
+  FIELD_CONTROL,
+  LABEL,
+  MUTED,
+  NOTICE,
+  Screen,
+  SECTION,
+} from './ui'
 
 type SettingsViewProps = {
   store: ProgressStore
@@ -60,76 +73,67 @@ export const SettingsView = ({ store, today, onImport, onReset, onBack }: Settin
   }
 
   return (
-    <main className="screen">
-      <header className="bar">
-        <h1 className="brand">설정</h1>
-        <button type="button" className="button button-quiet" onClick={onBack}>
+    <Screen>
+      <Bar>
+        <h1 className="font-[650]">설정</h1>
+        <Button variant="quiet" onClick={onBack}>
           뒤로
-        </button>
-      </header>
+        </Button>
+      </Bar>
 
       {notice && (
-        <p className={notice.kind === 'error' ? 'alert' : 'notice'} role="status">
+        <p className={notice.kind === 'error' ? ALERT : NOTICE} role="status">
           {notice.text}
         </p>
       )}
 
-      <section className="setting">
-        <h2 className="label">백업</h2>
-        <p className="muted">
+      <section className={SECTION}>
+        <h2 className={LABEL}>백업</h2>
+        <p className={MUTED}>
           복습 기록은 이 기기의 브라우저에만 저장됩니다. 브라우저 데이터를 지우면 함께 사라집니다.
         </p>
-        <button
-          type="button"
-          className="button"
-          onClick={() => downloadText(`cs-flashcards-${today}.json`, serializeStore(store))}
-        >
+        <Button onClick={() => downloadText(`cs-flashcards-${today}.json`, serializeStore(store))}>
           기록 내보내기
-        </button>
+        </Button>
         {pendingImport ? (
           <>
-            <p className="muted">
+            <p className={MUTED}>
               파일의 기록 {countCards(pendingImport)}장으로 현재 기록 {countCards(store)}장을 덮어씁니다.
             </p>
-            <div className="button-pair">
-              <button type="button" className="button" onClick={() => setPendingImport(null)}>
-                가져오기 취소
-              </button>
-              <button
-                type="button"
-                className="button button-danger"
-                onClick={() => confirmImport(pendingImport)}
-              >
+            <div className={BUTTON_PAIR}>
+              <Button onClick={() => setPendingImport(null)}>가져오기 취소</Button>
+              <Button variant="danger" onClick={() => confirmImport(pendingImport)}>
                 덮어쓰기
-              </button>
+              </Button>
             </div>
           </>
         ) : (
-          <label className="field">
+          <label className={FIELD}>
             <span>기록 가져오기</span>
-            <input type="file" accept="application/json,.json" onChange={handleFile} />
+            <input
+              type="file"
+              accept="application/json,.json"
+              className={FIELD_CONTROL}
+              onChange={handleFile}
+            />
           </label>
         )}
       </section>
 
-      <section className="setting">
-        <h2 className="label">초기화</h2>
+      <section className={SECTION}>
+        <h2 className={LABEL}>초기화</h2>
         {isConfirmingReset ? (
-          <div className="button-pair">
-            <button type="button" className="button" onClick={() => setIsConfirmingReset(false)}>
-              취소
-            </button>
-            <button type="button" className="button button-danger" onClick={confirmReset}>
+          <div className={BUTTON_PAIR}>
+            <Button onClick={() => setIsConfirmingReset(false)}>취소</Button>
+            <Button variant="danger" onClick={confirmReset}>
               초기화 확인
-            </button>
+            </Button>
           </div>
         ) : (
-          <button type="button" className="button" onClick={() => setIsConfirmingReset(true)}>
-            기록 초기화
-          </button>
+          <Button onClick={() => setIsConfirmingReset(true)}>기록 초기화</Button>
         )}
-        <p className="muted">모든 카드의 복습 단계와 연속 일수가 지워지며 되돌릴 수 없습니다.</p>
+        <p className={MUTED}>모든 카드의 복습 단계와 연속 일수가 지워지며 되돌릴 수 없습니다.</p>
       </section>
-    </main>
+    </Screen>
   )
 }

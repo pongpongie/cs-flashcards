@@ -18,11 +18,13 @@ import { LoadErrorView } from './features/LoadErrorView'
 import { ResultView } from './features/ResultView'
 import { ReviewView } from './features/ReviewView'
 import { SettingsView } from './features/SettingsView'
+import { ALERT, APP_SHELL } from './features/ui'
 import type { ProgressRepository, SaveResult } from './storage/progressRepository'
 
 type View =
   | { name: 'home' }
-  | { name: 'review'; queue: Card[] }
+  /** `undoStack` holds the store as it was before each graded card of this session. */
+  | { name: 'review'; queue: Card[]; undoStack: ProgressStore[] }
   | { name: 'result'; summary: SessionSummary }
   | { name: 'settings' }
 
@@ -66,7 +68,22 @@ export const App = ({ cards, repository, getToday = currentDateKey }: AppProps) 
   const goHome = () => setView({ name: 'home' })
 
   const handleGrade = (card: Card, outcome: ReviewOutcome) => {
+    if (view.name === 'review') {
+      setView({ ...view, undoStack: [...view.undoStack, store] })
+    }
     persist(recordReview(store, card.id, outcome, today))
+  }
+
+  const handleUndo = () => {
+    if (view.name !== 'review') {
+      return
+    }
+    const previous = view.undoStack.at(-1)
+    if (previous === undefined) {
+      return
+    }
+    setView({ ...view, undoStack: view.undoStack.slice(0, -1) })
+    persist(previous)
   }
 
   const handleFinish = (records: readonly ReviewRecord[]) => {
@@ -74,9 +91,9 @@ export const App = ({ cards, repository, getToday = currentDateKey }: AppProps) 
   }
 
   return (
-    <div className="app">
+    <div className={APP_SHELL}>
       {error !== null && (
-        <p className="alert" role="alert">
+        <p className={ALERT} role="alert">
           {error}
         </p>
       )}
@@ -89,12 +106,19 @@ export const App = ({ cards, repository, getToday = currentDateKey }: AppProps) 
           topics={listTopics(cards)}
           filter={filter}
           onFilterChange={setFilter}
-          onStart={() => setView({ name: 'review', queue: [...plan.due, ...plan.fresh] })}
+          onStart={() =>
+            setView({ name: 'review', queue: [...plan.due, ...plan.fresh], undoStack: [] })
+          }
           onOpenSettings={() => setView({ name: 'settings' })}
         />
       )}
       {view.name === 'review' && (
-        <ReviewView queue={view.queue} onGrade={handleGrade} onFinish={handleFinish} />
+        <ReviewView
+          queue={view.queue}
+          onGrade={handleGrade}
+          onUndo={handleUndo}
+          onFinish={handleFinish}
+        />
       )}
       {view.name === 'result' && <ResultView summary={view.summary} onHome={goHome} />}
       {view.name === 'settings' && (

@@ -5,6 +5,7 @@ import { App } from './App'
 import type { Card } from './domain/card'
 import { createEmptyStore } from './domain/progress'
 import { recordReview } from './domain/scheduler'
+import { gradeForSwipe } from './features/ReviewView'
 import {
   createProgressRepository,
   serializeStore,
@@ -125,6 +126,39 @@ describe('App', () => {
     expect(screen.getByRole('list')).toHaveFocus()
   })
 
+  test('undoes the last grade and shows that card again', async () => {
+    const user = userEvent.setup()
+    renderApp()
+
+    await user.click(button('시작'))
+    expect(button('되돌리기')).toBeDisabled()
+    await user.click(button('답 보기'))
+    await user.click(button('틀림'))
+    expect(readSavedCards()['os-001']).toMatchObject({ wrongCount: 1 })
+    await user.click(button('되돌리기'))
+
+    expect(screen.getByRole('heading', { name: '프로세스와 스레드의 차이는?' })).toBeInTheDocument()
+    expect(screen.getByText('1 / 2')).toBeInTheDocument()
+    expect(readSavedCards()).toEqual({})
+  })
+
+  test('grades with the arrow keys once the answer is shown', async () => {
+    const user = userEvent.setup()
+    renderApp()
+
+    await user.click(button('시작'))
+    await user.keyboard('{ArrowRight}')
+    expect(readSavedCards()).toEqual({})
+    await user.click(button('답 보기'))
+    await user.keyboard('{ArrowRight}')
+    await user.click(button('답 보기'))
+    await user.keyboard('{ArrowLeft}')
+
+    expect(screen.getByText('정답률 50%')).toBeInTheDocument()
+    expect(readSavedCards()['os-001']).toMatchObject({ box: 1 })
+    expect(readSavedCards()['db-001']).toMatchObject({ box: 0, wrongCount: 1 })
+  })
+
   test('keeps graded cards when the session is stopped early', async () => {
     const user = userEvent.setup()
     renderApp()
@@ -184,6 +218,18 @@ describe('App', () => {
     await user.click(button('기록을 지우고 새로 시작'))
 
     expect(screen.getByText('복습 0장, 새 카드 2장')).toBeInTheDocument()
+  })
+})
+
+describe('gradeForSwipe', () => {
+  test.each([
+    [120, 0, 'correct'],
+    [-120, 0, 'wrong'],
+    [20, 800, 'correct'],
+    [-20, -800, 'wrong'],
+    [40, 100, null],
+  ])('offset %i px at %i px/s gives %s', (offsetX, velocityX, expected) => {
+    expect(gradeForSwipe(offsetX, velocityX)).toBe(expected)
   })
 })
 

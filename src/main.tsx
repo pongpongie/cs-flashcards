@@ -4,6 +4,7 @@ import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css'
 import './styles.css'
 import { App } from './App'
 import { loadCards } from './data/cards'
+import { ALERT, APP_SHELL } from './features/ui'
 import { createProgressRepository } from './storage/progressRepository'
 
 const container = document.getElementById('root')
@@ -17,8 +18,8 @@ const renderContent = (): ReactNode => {
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error)
     return (
-      <div className="app">
-        <p className="alert" role="alert">
+      <div className={APP_SHELL}>
+        <p className={ALERT} role="alert">
           카드 데이터를 읽지 못했습니다: {reason}
         </p>
       </div>
